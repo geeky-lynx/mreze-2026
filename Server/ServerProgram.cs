@@ -1,6 +1,8 @@
 ﻿using Common;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
@@ -24,6 +26,10 @@ namespace Server
 
             List<Socket> clients = new List<Socket>();
             byte[] buffer = new byte[1024];
+
+#if DEBUG
+            ServerDebug.StartClients(2);
+#endif
 
             while (true)
             {
