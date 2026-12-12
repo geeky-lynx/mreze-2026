@@ -1,8 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using Common;
+using System;
 
 namespace Server
 {
@@ -10,7 +7,10 @@ namespace Server
     {
         static void Main(string[] args)
         {
-            Console.WriteLine("Server Program Started");
+            Maze maze = Maze.Load("maze.txt");
+            if (maze == null) return;
+
+            Console.WriteLine("Server Stopped");
         }
     }
 }
