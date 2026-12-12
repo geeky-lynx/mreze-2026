@@ -7,7 +7,11 @@ namespace Client
     {
         static void Main(string[] args)
         {
-            Console.WriteLine("Client Program Started");
+            Maze maze = null;
+            if (maze == null) return;
+
+            MazeRenderer renderer = new MazeRenderer(maze);
+            renderer.Render();
         }
     }
 }

@@ -43,14 +43,24 @@ namespace Common
         public static Maze Load(string path)
         {
             string fullPath = Path.Combine(AppContext.BaseDirectory, "Assets", path);
-            string[] lines = File.ReadAllLines(fullPath);
+            string[] lines = null;
+            try
+            {
+                lines = File.ReadAllLines(fullPath);
+
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error loading maze from {fullPath}: {ex.Message}");
+                return null;
+            }
+
             if (lines.Length == 0)
             {
                 throw new InvalidDataException("Maze file is empty.");
             }
 
             Maze maze = new Maze(lines.Length, lines[0].Length);
-
             for (int row = 0; row < maze.Rows; row++)
             {
                 for (int col = 0; col < maze.Cols; col++)
