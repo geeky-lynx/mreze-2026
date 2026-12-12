@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
+using System.Net.Sockets;
 
 namespace Common
 {
@@ -22,15 +22,15 @@ namespace Common
 
     public class Maze
     {
-        private readonly TileType[,] _tiles;
-        private readonly List<Position> _starts = new List<Position>();
-
         public int Rows => _tiles.GetLength(0);
         public int Cols => _tiles.GetLength(1);
-        public IReadOnlyList<Position> Starts => _starts;
-        public Position Exit { get; private set; }
-
+        public IReadOnlyList<Position> Spawns => _spawns;
+        public Position Exit => _exit;
         public TileType this[int row, int col] => _tiles[row, col];
+
+        private TileType[,] _tiles;
+        private List<Position> _spawns = new List<Position>();
+        private Position _exit;
 
         private Maze(int rows, int cols)
         {
@@ -78,20 +78,29 @@ namespace Common
 
                     TileType tile = (TileType)symbol;
                     maze._tiles[row, col] = tile;
-
-                    switch (tile)
-                    {
-                        case TileType.Spawn:
-                            maze._starts.Add(new Position(row, col));
-                            break;
-                        case TileType.Exit:
-                            maze.Exit = new Position(row, col);
-                            break;
-                    }
+                    maze.SetTile(row, col, tile);
                 }
             }
 
             return maze;
+        }
+
+        /**
+         * Set a tile in the maze and update spawns and exit positions.
+         */
+        private void SetTile(int row, int col, TileType tile)
+        {
+            _tiles[row, col] = tile;
+
+            switch (tile)
+            {
+                case TileType.Spawn:
+                    _spawns.Add(new Position(row, col));
+                    break;
+                case TileType.Exit:
+                    _exit = new Position(row, col);
+                    break;
+            }
         }
 
         /**
@@ -100,6 +109,45 @@ namespace Common
         public bool CanMoveTo(int row, int col)
         {
             return row >= 0 && row < Rows && col >= 0 && col < Cols && _tiles[row, col] != TileType.Wall;
+        }
+
+        /**
+         * Convert from Maze object to byte array.
+         */
+        public byte[] ToBytes()
+        {
+            // Setting first 2 bytes as Rows count and Cols count.
+            byte[] data = new byte[2 + Rows * Cols];
+            data[0] = (byte)Rows;
+            data[1] = (byte)Cols;
+
+            // The rest of the bytes are the tiles.
+            for (int row = 0; row < Rows; row++)
+            {
+                for (int col = 0; col < Cols; col++)
+                {
+                    data[2 + row * Cols + col] = (byte)_tiles[row, col];
+                }
+            }
+
+            return data;
+        }
+
+        /**
+         * Convert from byte array to Maze object.
+         */
+        public static Maze FromBytes(byte[] data)
+        {
+            // First 2 bytes are Rows count and Cols count.
+            Maze maze = new Maze(data[0], data[1]);
+
+            // The rest of the bytes are the tiles.
+            for (int i = 0; i < maze.Rows * maze.Cols; i++)
+            {
+                maze.SetTile(i / maze.Cols, i % maze.Cols, (TileType)data[2 + i]);
+            }
+
+            return maze;
         }
     }
 }
