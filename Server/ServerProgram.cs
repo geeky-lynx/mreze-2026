@@ -16,11 +16,11 @@ namespace Server
             Maze maze = Maze.Load("maze.txt");
             if (maze == null) return;
 
-            Socket serverSocket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+            Socket listenerSocket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
             IPEndPoint clientEP = new IPEndPoint(IPAddress.Parse("127.0.0.1"), 5000);
-            serverSocket.Bind(clientEP);
-            serverSocket.Listen(10);
-            serverSocket.Blocking = false;
+            listenerSocket.Bind(clientEP);
+            listenerSocket.Listen(10);
+            listenerSocket.Blocking = false;
 
             Console.WriteLine($"Server listening on {clientEP}");
 
@@ -33,14 +33,14 @@ namespace Server
 
             while (true)
             {
-                List<Socket> readList = new List<Socket>(clients) { serverSocket };
+                List<Socket> readList = new List<Socket>(clients) { listenerSocket };
                 Socket.Select(readList, null, null, 100_000);
 
                 foreach (Socket socket in readList)
                 {
-                    if (socket == serverSocket)
+                    if (socket == listenerSocket)
                     {
-                        Socket clientSocket = serverSocket.Accept();
+                        Socket clientSocket = listenerSocket.Accept();
                         Console.WriteLine($"Client connected: {clientSocket.RemoteEndPoint}");
 
                         clients.Add(clientSocket);
