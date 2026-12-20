@@ -13,13 +13,7 @@ namespace Server
         public static void StartClients(int count)
         {
             string clientBin = Path.Combine(AppContext.BaseDirectory, @"..\..\..\..\Client\bin\Debug");
-            string clientExe = Path.GetFullPath(Path.Combine(clientBin, "net472", "Client.exe"));
-
-            // Check .NET 8.0 build if .NET Framework build is not found.
-            if (!File.Exists(clientExe))
-            {
-                clientExe = Path.GetFullPath(Path.Combine(clientBin, "net8.0", "Client.exe"));
-            }
+            string clientExe = Path.GetFullPath(Path.Combine(clientBin, "net10.0", OperatingSystem.IsWindows() ? "Client.exe" : "Client"));
 
             if (File.Exists(clientExe))
             {

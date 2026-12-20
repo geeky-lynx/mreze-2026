@@ -1,21 +1,12 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <ImplicitUsings>disable</ImplicitUsings>
     <Nullable>disable</Nullable>
     <LangVersion>latest</LangVersion>
-  </PropertyGroup>
-
-  <!-- Windows (Visual Studio): .NET Framework 4.7.2. Linux/macOS: .NET 10.
-       Na Windows-u se .NET 10 moze izabrati sa: dotnet build -p:UseNet10=true -->
-  <PropertyGroup Condition="'$(OS)' == 'Windows_NT' And '$(UseNet10)' != 'true'">
-    <TargetFramework>net472</TargetFramework>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(OS)' != 'Windows_NT' Or '$(UseNet10)' == 'true'">
     <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>
-
 
   <ItemGroup>
     <ProjectReference Include="..\Common\Common.csproj" />
