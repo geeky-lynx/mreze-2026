@@ -84,14 +84,37 @@ namespace Server
                     }
                     else
                     {
-                        int bytesCount = socket.Receive(buffer, 0, buffer.Length, SocketFlags.None, out SocketError error);
+                        try
+                        {
+                            byte[] data = Network.Receive(socket);
 
-                        if (error == SocketError.WouldBlock) continue;
+                            switch ((MessageType)data[0])
+                            {
+                                case MessageType.Move:
+                                    if (data.Length != 2) break;
 
-                        if (error != SocketError.Success || bytesCount == 0)
+                                    Player player = clients.First(c => c.Socket == socket).Player;
+
+                                    Vector2 step = (Direction)data[1] switch
+                                    {
+                                        Direction.Up => new Vector2(0, -1),
+                                        Direction.Down => new Vector2(0, 1),
+                                        Direction.Left => new Vector2(-1, 0),
+                                        Direction.Right => new Vector2(1, 0),
+                                        _ => new Vector2(0, 0)
+                                    };
+
+                                    if (player.MoveTo(player.Position + step, maze))
+                                    {
+                                        BroadcastState(clients);
+                                    }
+                                    break;
+                            }
+                        }
+                        catch (SocketException)
                         {
                             Disconnect(socket, clients);
-                            continue;
+                            BroadcastState(clients);
                         }
                     }
                 }
@@ -103,7 +126,7 @@ namespace Server
             GameState state = new GameState(clients.Select(c => c.Player.GetState()).ToList());
             byte[] message = [(byte)MessageType.State, .. JsonSerializer.SerializeToUtf8Bytes(state)];
 
-            foreach(ClientConnection client in clients)
+            foreach (ClientConnection client in clients)
             {
                 Network.Send(client.Socket, message);
             }

@@ -16,9 +16,15 @@ namespace Server
             this.Position = startPos;
         }
 
-        public void MoveTo(Vector2 newPos)
+        public bool MoveTo(Vector2 newPos, Maze maze)
         {
-            this.Position = newPos;
+            if (maze.CanMoveTo(newPos))
+            {
+                this.Position = newPos;
+                return true;
+            }
+
+            return false;
         }
 
         public PlayerState GetState() => new PlayerState(Id, Position);

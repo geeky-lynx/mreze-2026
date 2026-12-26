@@ -1,9 +1,7 @@
 ﻿using Common;
 using System;
-using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
-using System.Text;
 using System.Text.Json;
 
 namespace Client
@@ -25,9 +23,20 @@ namespace Client
 
             while (running)
             {
-                if (Console.KeyAvailable && Console.ReadKey(true).Key == ConsoleKey.Escape)
+                if (Console.KeyAvailable)
                 {
-                    running = false;
+                    ConsoleKey key = Console.ReadKey(true).Key;
+                    if (key == ConsoleKey.Escape)
+                    {
+                        running = false;
+                        break;
+                    }
+
+                    Direction direction = InputHandler.GetDirection(key);
+                    if (direction != Direction.None)
+                    {
+                        Network.Send(clientSocket, [(byte)MessageType.Move, (byte)direction]);
+                    }
                 }
 
                 if (clientSocket.Poll(10_000, SelectMode.SelectRead))
@@ -59,6 +68,7 @@ namespace Client
                                     if (state == null) break;
 
                                     playerRenderer = new PlayerRenderer(state);
+                                    mazeRenderer.Render();
                                     playerRenderer.Render();
                                     break;
 
