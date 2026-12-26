@@ -16,11 +16,20 @@ namespace Client
 
             Socket clientSocket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
             IPEndPoint serverEP = new IPEndPoint(IPAddress.Parse("127.0.0.1"), 5000);
-            clientSocket.Connect(serverEP);
-            clientSocket.Blocking = false;
+
+            try
+            {
+                clientSocket.Connect(serverEP);
+                clientSocket.Blocking = false;
+            }
+            catch (SocketException ex)
+            {
+                Console.WriteLine("Could not connect: " + ex.Message);
+                Console.ReadLine();
+                return;
+            }
 
             bool running = true;
-
             while (running)
             {
                 if (Console.KeyAvailable)
@@ -35,7 +44,16 @@ namespace Client
                     Direction direction = InputHandler.GetDirection(key);
                     if (direction != Direction.None)
                     {
-                        Network.Send(clientSocket, [(byte)MessageType.Move, (byte)direction]);
+                        try
+                        {
+                            Network.Send(clientSocket, [(byte)MessageType.Move, (byte)direction]);
+                        }
+                        catch (SocketException ex)
+                        {
+                            Console.WriteLine("Server disconnected: " + ex.Message);
+                            running = false;
+                            break;
+                        }
                     }
                 }
 
