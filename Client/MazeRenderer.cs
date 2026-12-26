@@ -20,7 +20,8 @@ namespace Client
             {
                 for (int x = 0; x < _maze.Cols; x++)
                 {
-                    Console.Write((char)_maze[new Vector2(x, y)]);
+                    char tile = (char)_maze[new Vector2(x, y)];
+                    Console.Write(new string(tile, 2));
                 }
 
                 Console.WriteLine();

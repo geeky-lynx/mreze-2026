@@ -1,6 +1,7 @@
 ﻿using Common;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 
 namespace Client
@@ -16,10 +17,10 @@ namespace Client
 
         public void Render()
         {
-            foreach (PlayerState player in _state.Players) 
+            foreach (var group in _state.Players.GroupBy(p => p.Position))
             {
-                Console.SetCursorPosition(player.Position.X, player.Position.Y);
-                Console.Write(player.Id);
+                Console.SetCursorPosition(group.Key.X * 2, group.Key.Y);
+                Console.Write(string.Concat(group.Select(p => p.Id)));
             }
         }
     }
