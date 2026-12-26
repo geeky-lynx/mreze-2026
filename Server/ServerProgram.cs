@@ -72,6 +72,8 @@ namespace Server
 
                             if (clients.Count == MAX_PLAYERS)
                             {
+                                Console.WriteLine($"{clients.Count}/{MAX_PLAYERS} players connected. Game started.");
+
                                 // Send Maze when to clients when MAX_PLAYERS is reached
                                 byte[] message = [(byte)MessageType.Maze, .. maze.ToBytes()];
                                 foreach (ClientConnection client in clients)
