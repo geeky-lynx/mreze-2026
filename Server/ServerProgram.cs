@@ -70,9 +70,17 @@ namespace Server
                             Player player = new Player(playerId++, spawns[clients.Count]);
                             clients.Add(new ClientConnection(clientSocket, player));
 
-                            byte[] message = [(byte)MessageType.Maze, .. maze.ToBytes()];
-                            Network.Send(clientSocket, message);
-                            BroadcastState(clients);
+                            if (clients.Count == MAX_PLAYERS)
+                            {
+                                // Send Maze when to clients when MAX_PLAYERS is reached
+                                byte[] message = [(byte)MessageType.Maze, .. maze.ToBytes()];
+                                foreach (ClientConnection client in clients)
+                                {
+                                    Network.Send(client.Socket, message);
+                                }
+
+                                BroadcastState(clients);
+                            }
                         }
                         else
                         {
