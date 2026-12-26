@@ -1,5 +1,6 @@
 ﻿using Common;
 using System;
+using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
@@ -28,9 +29,31 @@ namespace Client
                 {
                     try
                     {
-                        Maze maze = Maze.FromBytes(Network.Receive(clientSocket));
-                        MazeRenderer renderer = new MazeRenderer(maze);
-                        renderer.Render();
+                        byte[] data = Network.Receive(clientSocket);
+                        if (data == null || data.Length == 0)
+                        {
+                            Console.WriteLine("Server disconnected.");
+                            running = false;
+                        }
+                        else
+                        {
+                            switch ((MessageType)data[0])
+                            {
+                                case MessageType.Maze:
+                                    Maze maze = Maze.FromBytes(data[1..]);
+                                    if (maze != null)
+                                    {
+                                        MazeRenderer renderer = new MazeRenderer(maze);
+                                        renderer.Render();
+                                    }
+                                    break;
+
+                                case MessageType.ServerFull:
+                                    Console.WriteLine("Server is full!\n");
+                                    running = false;
+                                    break;
+                            }
+                        }
                     }
                     catch (SocketException ex)
                     {
@@ -40,7 +63,9 @@ namespace Client
                 }
             }
 
-            clientSocket.Disconnect(false);
+            Console.Write("Game stopped [Enter]");
+            Console.ReadLine();
+            clientSocket.Close();
         }
     }
 }

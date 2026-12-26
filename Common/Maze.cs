@@ -13,24 +13,17 @@ namespace Common
         Exit = 'E',
     }
 
-    public struct Position
-    {
-        public int Row { get; }
-        public int Col { get; }
-        public Position(int row, int col) { Row = row; Col = col; }
-    }
-
     public class Maze
     {
         public int Rows => _tiles.GetLength(0);
         public int Cols => _tiles.GetLength(1);
-        public IReadOnlyList<Position> Spawns => _spawns;
-        public Position Exit => _exit;
+        public IReadOnlyList<Vector2> Spawns => _spawns;
+        public Vector2 Exit => _exit;
         public TileType this[int row, int col] => _tiles[row, col];
 
         private TileType[,] _tiles;
-        private List<Position> _spawns = new List<Position>();
-        private Position _exit;
+        private List<Vector2> _spawns = new List<Vector2>();
+        private Vector2 _exit;
 
         private Maze(int rows, int cols)
         {
@@ -86,7 +79,7 @@ namespace Common
         }
 
         /**
-         * Set a tile in the maze and update spawns and exit positions.
+         * Set a tile in the maze and update spawns and exit Vector2s.
          */
         private void SetTile(int row, int col, TileType tile)
         {
@@ -95,16 +88,16 @@ namespace Common
             switch (tile)
             {
                 case TileType.Spawn:
-                    _spawns.Add(new Position(row, col));
+                    _spawns.Add(new Vector2(row, col));
                     break;
                 case TileType.Exit:
-                    _exit = new Position(row, col);
+                    _exit = new Vector2(row, col);
                     break;
             }
         }
 
         /**
-         * Check if a position is within the maze bounds and not a wall.
+         * Check if a Vector2 is within the maze bounds and not a wall.
          */
         public bool CanMoveTo(int row, int col)
         {

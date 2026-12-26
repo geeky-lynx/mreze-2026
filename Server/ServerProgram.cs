@@ -3,18 +3,36 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
+using System.Text.Unicode;
 
 namespace Server
 {
     public class ServerProgram
     {
+        private const int MAX_PLAYERS = 2;
+
         static void Main(string[] args)
         {
             Maze maze = Maze.Load("maze.txt");
             if (maze == null) return;
+
+            Vector2[] spawns = new Vector2[MAX_PLAYERS];
+            try
+            {
+                foreach (Vector2 spawn in maze.Spawns)
+                {
+                    spawns.Append(spawn);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+            }
 
             Socket listenerSocket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
             IPEndPoint clientEP = new IPEndPoint(IPAddress.Parse("127.0.0.1"), 5000);
@@ -24,8 +42,9 @@ namespace Server
 
             Console.WriteLine($"Server listening on {clientEP}");
 
-            List<Socket> clients = new List<Socket>();
+            List<ClientConnection> clients = new List<ClientConnection>();
             byte[] buffer = new byte[1024];
+            int playerId = 1;
 
 #if DEBUG
             ServerDebug.StartClients(2);
@@ -33,7 +52,8 @@ namespace Server
 
             while (true)
             {
-                List<Socket> readList = new List<Socket>(clients) { listenerSocket };
+                List<Socket> readList = clients.Select(s => s.Socket).ToList();
+                readList.Add(listenerSocket);
                 Socket.Select(readList, null, null, 100_000);
 
                 foreach (Socket socket in readList)
@@ -41,10 +61,23 @@ namespace Server
                     if (socket == listenerSocket)
                     {
                         Socket clientSocket = listenerSocket.Accept();
-                        Console.WriteLine($"Client connected: {clientSocket.RemoteEndPoint}");
+                        if (clients.Count < MAX_PLAYERS)
+                        {
+                            Console.WriteLine($"Client connected: {clientSocket.RemoteEndPoint}");
 
-                        clients.Add(clientSocket);
-                        Network.Send(clientSocket, maze.ToBytes());
+                            Player player = new Player(playerId++, spawns[clients.Count]);
+                            clients.Add(new ClientConnection(clientSocket, player));
+
+                            byte[] message = [(byte)MessageType.Maze, .. maze.ToBytes()];
+                            Network.Send(clientSocket, message);
+                        }
+                        else
+                        {
+                            byte[] message = [(byte)MessageType.ServerFull];
+                            Network.Send(clientSocket, message);
+                            clientSocket.Shutdown(SocketShutdown.Send);
+                            clientSocket.Close();
+                        }
                     }
                     else
                     {
@@ -62,10 +95,10 @@ namespace Server
             }
         }
 
-        static void Disconnect(Socket socket, List<Socket> clients)
+        static void Disconnect(Socket socket, List<ClientConnection> clients)
         {
             Console.WriteLine($"Client disconnected: {socket.RemoteEndPoint}");
-            clients.Remove(socket);
+            clients.RemoveAll(s => s.Socket == socket);
             socket.Close();
         }
     }
