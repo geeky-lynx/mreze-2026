@@ -5,22 +5,22 @@ namespace Client
 {
     public class MazeRenderer
     {
-        private Maze _maze;
+        private readonly Maze _maze;
 
         public MazeRenderer(Maze maze)
         {
-            this._maze = maze;
+            _maze = maze;
         }
 
         public void Render()
         {
             Console.SetCursorPosition(0, 0);
 
-            for (int row = 0; row < _maze.Rows; row++)
+            for (int y = 0; y < _maze.Rows; y++)
             {
-                for (int col = 0; col < _maze.Cols; col++)
+                for (int x = 0; x < _maze.Cols; x++)
                 {
-                    Console.Write((char)_maze[row, col]);
+                    Console.Write((char)_maze[new Vector2(x, y)]);
                 }
 
                 Console.WriteLine();

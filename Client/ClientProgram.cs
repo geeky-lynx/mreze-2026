@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
+using System.Text.Json;
 
 namespace Client
 {
@@ -11,6 +12,10 @@ namespace Client
     {
         static void Main(string[] args)
         {
+            Maze maze = null;
+            MazeRenderer mazeRenderer = new MazeRenderer(null);
+            PlayerRenderer playerRenderer = new PlayerRenderer(null);
+
             Socket clientSocket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
             IPEndPoint serverEP = new IPEndPoint(IPAddress.Parse("127.0.0.1"), 5000);
             clientSocket.Connect(serverEP);
@@ -40,12 +45,21 @@ namespace Client
                             switch ((MessageType)data[0])
                             {
                                 case MessageType.Maze:
-                                    Maze maze = Maze.FromBytes(data[1..]);
-                                    if (maze != null)
-                                    {
-                                        MazeRenderer renderer = new MazeRenderer(maze);
-                                        renderer.Render();
-                                    }
+                                    maze = Maze.FromBytes(data[1..]);
+                                    if (maze == null) break;
+
+                                    mazeRenderer = new MazeRenderer(maze);
+                                    mazeRenderer.Render();
+                                    break;
+
+                                case MessageType.State:
+                                    if (maze == null) break;
+
+                                    GameState state = JsonSerializer.Deserialize<GameState>(data[1..]);
+                                    if (state == null) break;
+
+                                    playerRenderer = new PlayerRenderer(state);
+                                    playerRenderer.Render();
                                     break;
 
                                 case MessageType.ServerFull:

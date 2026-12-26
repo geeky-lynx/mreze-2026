@@ -7,6 +7,7 @@ using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
+using System.Text.Json;
 using System.Text.Unicode;
 
 namespace Server
@@ -23,9 +24,10 @@ namespace Server
             Vector2[] spawns = new Vector2[MAX_PLAYERS];
             try
             {
+                int count = 0;
                 foreach (Vector2 spawn in maze.Spawns)
                 {
-                    spawns.Append(spawn);
+                    spawns[count++] = spawn;
                 }
 
             }
@@ -70,6 +72,7 @@ namespace Server
 
                             byte[] message = [(byte)MessageType.Maze, .. maze.ToBytes()];
                             Network.Send(clientSocket, message);
+                            BroadcastState(clients);
                         }
                         else
                         {
@@ -92,6 +95,17 @@ namespace Server
                         }
                     }
                 }
+            }
+        }
+
+        static void BroadcastState(List<ClientConnection> clients)
+        {
+            GameState state = new GameState(clients.Select(c => c.Player.GetState()).ToList());
+            byte[] message = [(byte)MessageType.State, .. JsonSerializer.SerializeToUtf8Bytes(state)];
+
+            foreach(ClientConnection client in clients)
+            {
+                Network.Send(client.Socket, message);
             }
         }
 
