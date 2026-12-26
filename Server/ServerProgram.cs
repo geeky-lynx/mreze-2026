@@ -37,7 +37,7 @@ namespace Server
             }
 
             Socket listenerSocket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
-            IPEndPoint serverEP = new IPEndPoint(IPAddress.Parse("127.0.0.1"), 5000);
+            IPEndPoint serverEP = new IPEndPoint(IPAddress.Any, 5000);
             listenerSocket.Bind(serverEP);
             listenerSocket.Listen(10);
             listenerSocket.Blocking = false;

@@ -11,8 +11,8 @@ namespace Client
         static void Main(string[] args)
         {
             Maze maze = null;
-            MazeRenderer mazeRenderer = new MazeRenderer(null);
-            PlayerRenderer playerRenderer = new PlayerRenderer(null);
+            MazeRenderer mazeRenderer = new MazeRenderer();
+            Console.CursorVisible = false;
 
             Socket clientSocket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
             IPEndPoint serverEP = new IPEndPoint(IPAddress.Parse("127.0.0.1"), 5000);
@@ -28,6 +28,8 @@ namespace Client
                 Console.ReadLine();
                 return;
             }
+
+            Console.WriteLine("Waiting for players...");
 
             bool running = true;
             while (running)
@@ -85,9 +87,8 @@ namespace Client
                                     GameState state = JsonSerializer.Deserialize<GameState>(data[1..]);
                                     if (state == null) break;
 
-                                    playerRenderer = new PlayerRenderer(state);
+                                    mazeRenderer = new MazeRenderer(maze, state);
                                     mazeRenderer.Render();
-                                    playerRenderer.Render();
                                     break;
 
                                 case MessageType.ServerFull:
