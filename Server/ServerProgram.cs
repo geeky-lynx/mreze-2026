@@ -37,12 +37,12 @@ namespace Server
             }
 
             Socket listenerSocket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
-            IPEndPoint clientEP = new IPEndPoint(IPAddress.Parse("127.0.0.1"), 5000);
-            listenerSocket.Bind(clientEP);
+            IPEndPoint serverEP = new IPEndPoint(IPAddress.Parse("127.0.0.1"), 5000);
+            listenerSocket.Bind(serverEP);
             listenerSocket.Listen(10);
             listenerSocket.Blocking = false;
 
-            Console.WriteLine($"Server listening on {clientEP}");
+            Console.WriteLine($"Server listening on {serverEP}");
 
             List<ClientConnection> clients = new List<ClientConnection>();
             byte[] buffer = new byte[1024];
