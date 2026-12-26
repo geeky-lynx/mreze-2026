@@ -85,6 +85,7 @@ namespace Common
             {
                 case TileType.Spawn:
                     _spawns.Add(position);
+                    _tiles[position.Y, position.X] = TileType.Floor;
                     break;
                 case TileType.Exit:
                     _exit = position;
