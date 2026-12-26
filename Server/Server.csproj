@@ -16,5 +16,9 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
   </ItemGroup>
+	<ItemGroup Condition="'$(Configuration)' == 'Debug'">
+		<ProjectReference Include="..\Client\Client.csproj"
+						  ReferenceOutputAssembly="false" />
+	</ItemGroup>
 
 </Project>

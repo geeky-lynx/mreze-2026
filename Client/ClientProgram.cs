@@ -17,10 +17,13 @@ namespace Client
             Socket clientSocket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
             IPEndPoint serverEP = new IPEndPoint(IPAddress.Parse("127.0.0.1"), 5000);
 
+            Console.WriteLine("Connecting to server...");
+
             try
             {
                 clientSocket.Connect(serverEP);
                 clientSocket.Blocking = false;
+                Console.WriteLine("Succesfully connected!");
             }
             catch (SocketException ex)
             {
