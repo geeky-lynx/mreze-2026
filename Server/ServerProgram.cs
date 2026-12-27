@@ -35,15 +35,7 @@ namespace Server
             }
 
             // Set discovered Maze
-            char[][] discoveredMaze = new char[maze.Rows][];
-            for (int i = 0; i < maze.Rows; i++)
-            {
-                discoveredMaze[i] = new char[maze.Cols];
-                for (int j = 0; j < maze.Cols; j++)
-                {
-                    discoveredMaze[i][j] = '?';
-                }
-            }
+            ExploredMap exploredMap = new ExploredMap(maze);
 
             Socket listenerSocket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
             IPEndPoint serverEP = new IPEndPoint(IPAddress.Any, 5000);
@@ -82,7 +74,8 @@ namespace Server
                             if (clients.Count == MAX_PLAYERS)
                             {
                                 Console.WriteLine($"{clients.Count}/{MAX_PLAYERS} players connected. Game started.");
-                                BroadcastState(clients, discoveredMaze);
+                                exploredMap.Discover(player);
+                                BroadcastState(clients, exploredMap);
                             }
                         }
                         else
@@ -105,19 +98,15 @@ namespace Server
                                     if (data.Length != 2) break;
 
                                     Player player = clients.First(c => c.Socket == socket).Player;
+                                    Direction newDirection = (Direction)data[1];
+                                    Direction oldDirection = player.FacingDirection;
+                                    int step = 1;
 
-                                    Vector2 step = (Direction)data[1] switch
+                                    bool playerMoved = player.MoveTo(newDirection, step, maze);
+                                    if (playerMoved || player.FacingDirection != oldDirection)
                                     {
-                                        Direction.Up => new Vector2(0, -1),
-                                        Direction.Down => new Vector2(0, 1),
-                                        Direction.Left => new Vector2(-1, 0),
-                                        Direction.Right => new Vector2(1, 0),
-                                        _ => new Vector2(0, 0)
-                                    };
-
-                                    if (player.MoveTo(player.Position + step, maze))
-                                    {
-                                        BroadcastState(clients, discoveredMaze);
+                                        exploredMap.Discover(player);
+                                        BroadcastState(clients, exploredMap);
                                     }
                                     break;
                             }
@@ -125,17 +114,16 @@ namespace Server
                         catch (SocketException)
                         {
                             Disconnect(socket, clients);
-                            BroadcastState(clients, discoveredMaze);
+                            BroadcastState(clients, exploredMap);
                         }
                     }
                 }
             }
         }
 
-        static void BroadcastState(List<ClientConnection> clients, char[][] discoveredMaze)
+        static void BroadcastState(List<ClientConnection> clients, ExploredMap exploredMap)
         {
-            string[] exploredMap = discoveredMaze.Select(row => new string(row)).ToArray();
-            GameState state = new GameState(clients.Select(c => c.Player.GetState()).ToList(), exploredMap);
+            GameState state = new GameState(clients.Select(c => c.Player.GetState()).ToList(), exploredMap.ToRows());
             byte[] message = [(byte)MessageType.State, .. JsonSerializer.SerializeToUtf8Bytes(state)];
 
             foreach (ClientConnection client in clients)
