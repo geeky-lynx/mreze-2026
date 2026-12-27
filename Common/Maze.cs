@@ -102,45 +102,5 @@ namespace Common
                 && position.Y >= 0 && position.Y < Rows
                 && this[position] != TileType.Wall;
         }
-
-        /**
-         * Convert from Maze object to byte array.
-         */
-        public byte[] ToBytes()
-        {
-            // Setting first 2 bytes as Rows count and Cols count.
-            byte[] data = new byte[2 + Rows * Cols];
-            data[0] = (byte)Rows;
-            data[1] = (byte)Cols;
-
-            // The rest of the bytes are the tiles.
-            for (int row = 0; row < Rows; row++)
-            {
-                for (int col = 0; col < Cols; col++)
-                {
-                    data[2 + row * Cols + col] = (byte)_tiles[row, col];
-                }
-            }
-
-            return data;
-        }
-
-        /**
-         * Convert from byte array to Maze object.
-         */
-        public static Maze FromBytes(byte[] data)
-        {
-            // First 2 bytes are Rows count and Cols count.
-            Maze maze = new Maze(data[0], data[1]);
-
-            // The rest of the bytes are the tiles.
-            for (int i = 0; i < maze.Rows * maze.Cols; i++)
-            {
-                Vector2 position = new Vector2(i % maze.Cols, i / maze.Cols);
-                maze.SetTile(position, (TileType)data[2 + i]);
-            }
-
-            return maze;
-        }
     }
 }

@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using Common;
+﻿using Common;
 
 namespace Server
 {
@@ -9,11 +6,13 @@ namespace Server
     {
         public int Id { get; init; }
         public Vector2 Position { get; private set; }
+        public Direction FacingDirection { get; set; }
 
         public Player(int id, Vector2 startPos)
         {
             this.Id = id;
             this.Position = startPos;
+            this.FacingDirection = Direction.Up;
         }
 
         public bool MoveTo(Vector2 newPos, Maze maze)

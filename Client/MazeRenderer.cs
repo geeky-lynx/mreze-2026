@@ -7,12 +7,10 @@ namespace Client
 {
     public class MazeRenderer
     {
-        private readonly Maze _maze;
         private readonly GameState _state;
 
-        public MazeRenderer(Maze maze = null, GameState state = null)
+        public MazeRenderer(GameState state = null)
         {
-            _maze = maze;
             _state = state;
         }
 
@@ -20,16 +18,23 @@ namespace Client
         {
             StringBuilder frame = new StringBuilder();
 
-            for (int y = 0; y < _maze.Rows; y++)
+            for (int y = 0; y < _state.ExploredMap.Length; y++)
             {
-                for (int x = 0; x < _maze.Cols; x++)
+                for (int x = 0; x < _state.ExploredMap[y].Length; x++)
                 {
                     Vector2 position = new Vector2(x, y);
                     string ids = string.Concat(_state?.Players.Where(p => p.Position == position).Select(p => p.Id) ?? []);
 
                     if (ids.Length == 1)
                     {
-                        ids += (char)_maze[position];
+                        if (_state.ExploredMap[y][x] == '?')
+                        {
+                            ids += ' ';
+                        }
+                        else
+                        {
+                            ids += _state.ExploredMap[y][x];
+                        }
                     }
 
                     if (ids.Length > 0)
@@ -38,7 +43,14 @@ namespace Client
                     }
                     else
                     {
-                        frame.Append((char)_maze[position], 2);
+                        if (_state.ExploredMap[y][x] == '?')
+                        {
+                            frame.Append(' ', 2);
+                        }
+                        else
+                        {
+                            frame.Append(_state.ExploredMap[y][x], 2);
+                        }
                     }
                 }
 

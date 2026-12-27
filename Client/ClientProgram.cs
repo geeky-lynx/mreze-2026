@@ -10,7 +10,6 @@ namespace Client
     {
         static void Main(string[] args)
         {
-            Maze maze = null;
             MazeRenderer mazeRenderer = new MazeRenderer();
             Console.CursorVisible = false;
 
@@ -76,21 +75,11 @@ namespace Client
                         {
                             switch ((MessageType)data[0])
                             {
-                                case MessageType.Maze:
-                                    maze = Maze.FromBytes(data[1..]);
-                                    if (maze == null) break;
-
-                                    mazeRenderer = new MazeRenderer(maze);
-                                    mazeRenderer.Render();
-                                    break;
-
                                 case MessageType.State:
-                                    if (maze == null) break;
-
                                     GameState state = JsonSerializer.Deserialize<GameState>(data[1..]);
                                     if (state == null) break;
 
-                                    mazeRenderer = new MazeRenderer(maze, state);
+                                    mazeRenderer = new MazeRenderer(state);
                                     mazeRenderer.Render();
                                     break;
 

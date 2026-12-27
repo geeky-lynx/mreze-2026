@@ -1,14 +1,10 @@
 ﻿using Common;
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
-using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Sockets;
-using System.Text;
 using System.Text.Json;
-using System.Text.Unicode;
 
 namespace Server
 {
@@ -18,9 +14,11 @@ namespace Server
 
         static void Main(string[] args)
         {
+            // Load whole Maze
             Maze maze = Maze.Load("maze.txt");
             if (maze == null) return;
 
+            // Load Spawns
             Vector2[] spawns = new Vector2[MAX_PLAYERS];
             try
             {
@@ -34,6 +32,17 @@ namespace Server
             catch (Exception ex)
             {
                 Console.WriteLine(ex.Message);
+            }
+
+            // Set discovered Maze
+            char[][] discoveredMaze = new char[maze.Rows][];
+            for (int i = 0; i < maze.Rows; i++)
+            {
+                discoveredMaze[i] = new char[maze.Cols];
+                for (int j = 0; j < maze.Cols; j++)
+                {
+                    discoveredMaze[i][j] = '?';
+                }
             }
 
             Socket listenerSocket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
@@ -73,15 +82,7 @@ namespace Server
                             if (clients.Count == MAX_PLAYERS)
                             {
                                 Console.WriteLine($"{clients.Count}/{MAX_PLAYERS} players connected. Game started.");
-
-                                // Send Maze when to clients when MAX_PLAYERS is reached
-                                byte[] message = [(byte)MessageType.Maze, .. maze.ToBytes()];
-                                foreach (ClientConnection client in clients)
-                                {
-                                    Network.Send(client.Socket, message);
-                                }
-
-                                BroadcastState(clients);
+                                BroadcastState(clients, discoveredMaze);
                             }
                         }
                         else
@@ -116,7 +117,7 @@ namespace Server
 
                                     if (player.MoveTo(player.Position + step, maze))
                                     {
-                                        BroadcastState(clients);
+                                        BroadcastState(clients, discoveredMaze);
                                     }
                                     break;
                             }
@@ -124,16 +125,17 @@ namespace Server
                         catch (SocketException)
                         {
                             Disconnect(socket, clients);
-                            BroadcastState(clients);
+                            BroadcastState(clients, discoveredMaze);
                         }
                     }
                 }
             }
         }
 
-        static void BroadcastState(List<ClientConnection> clients)
+        static void BroadcastState(List<ClientConnection> clients, char[][] discoveredMaze)
         {
-            GameState state = new GameState(clients.Select(c => c.Player.GetState()).ToList());
+            string[] exploredMap = discoveredMaze.Select(row => new string(row)).ToArray();
+            GameState state = new GameState(clients.Select(c => c.Player.GetState()).ToList(), exploredMap);
             byte[] message = [(byte)MessageType.State, .. JsonSerializer.SerializeToUtf8Bytes(state)];
 
             foreach (ClientConnection client in clients)
