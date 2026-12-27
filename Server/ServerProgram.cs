@@ -66,16 +66,17 @@ namespace Server
                         Socket clientSocket = listenerSocket.Accept();
                         if (clients.Count < MAX_PLAYERS)
                         {
-                            Console.WriteLine($"Client connected: {clientSocket.RemoteEndPoint}");
-
                             Player player = new Player(playerId++, spawns[clients.Count]);
                             clients.Add(new ClientConnection(clientSocket, player));
 
+                            Console.WriteLine($"Client connected: {clientSocket.RemoteEndPoint}");
+
                             if (clients.Count == MAX_PLAYERS)
                             {
-                                Console.WriteLine($"{clients.Count}/{MAX_PLAYERS} players connected. Game started.");
                                 exploredMap.Discover(player);
                                 BroadcastState(clients, exploredMap);
+
+                                Console.WriteLine($"{clients.Count}/{MAX_PLAYERS} players connected. Game started.");
                             }
                         }
                         else
@@ -134,9 +135,12 @@ namespace Server
 
         static void Disconnect(Socket socket, List<ClientConnection> clients)
         {
-            Console.WriteLine($"Client disconnected: {socket.RemoteEndPoint}");
+            EndPoint closedEndpoint = socket.RemoteEndPoint;
+
             clients.RemoveAll(s => s.Socket == socket);
             socket.Close();
+
+            Console.WriteLine($"Client disconnected: {closedEndpoint}");
         }
     }
 }
