@@ -7,26 +7,25 @@ namespace Client
 {
     public class MazeRenderer
     {
-        private readonly Maze _maze;
         private readonly GameState _state;
 
-        public MazeRenderer(Maze maze = null, GameState state = null)
+        public MazeRenderer(GameState state = null)
         {
-            _maze = maze;
             _state = state;
         }
 
         public void Render()
         {
+            if (_state is null) return;
+
             StringBuilder frame = new();
 
-            for (int y = 0; y < _maze.Rows; y++)
+            for (int y = 0; y < _state.ExploredMap.Length; y++)
             {
-                for (int x = 0; x < _maze.Cols; x++)
+                for (int x = 0; x < _state.ExploredMap[y].Length; x++)
                 {
                     Vector2 position = new(x, y);
-                    string tile = GetTileAt(position);
-                    frame.Append(tile);
+                    frame.Append(GetTileAt(position, _state.ExploredMap[y][x]));
                 }
 
                 frame.AppendLine();
@@ -36,31 +35,33 @@ namespace Client
             Console.Write(frame.ToString());
         }
 
-        private string GetTileAt(Vector2 position)
+        private string GetTileAt(Vector2 position, char tile)
         {
-            var ids = _state?.Players.Where(p => p.Position == position).Select(p => p.Id) ?? [];
-            int idsLen = ids.Count();
-            if (idsLen == 1)
+            var ids = _state.Players
+                .Where(p => p.Position == position)
+                .Select(p => p.Id)
+                .ToList();
+
+            if (ids.Count == 1)
             {
-                if (ids.First() == 1)
+                if (ids[0] == 1)
                     return "\x1b[34mP1\x1b[0m"; // Blue P1
-                else if (ids.First() == 2)
+                if (ids[0] == 2)
                     return "\x1b[31mP2\x1b[0m"; // Red P2
             }
-            if (idsLen == 2)
+            else if (ids.Count == 2)
             {
                 return "\x1b[34m1\x1b[31m2\x1b[0m"; // Blue 1 Red 2
             }
-            return _maze[position] switch
+
+            return tile switch
             {
-                // TileType.Wall => "##",
-                // TileType.Wall => "\x1b[47m  \x1b[0m",
-                // ░▒▓: Block elements U+2591 - U+2593
-                TileType.Wall => "▓▓",
-                TileType.Floor => "  ",
-                TileType.Spawn => "><",
-                TileType.Exit => "\x1b[32m[]\x1b[0m",
-                _ => "" // Shouldn't happen, but it's set here so LSP stops complaining
+                '?' => "  ",                 // Undiscovered
+                '#' => "▓▓",                 // Wall
+                ' ' or '.' => "  ",          // Floor
+                'S' => "><",                 // Spawn
+                'E' => "\x1b[32m[]\x1b[0m",  // Exit
+                _ => new string(tile, 2)     // Default (show as sent)
             };
         }
     }
