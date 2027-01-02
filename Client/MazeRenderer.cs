@@ -16,42 +16,16 @@ namespace Client
 
         public void Render()
         {
-            StringBuilder frame = new StringBuilder();
+            if (_state is null) return;
+
+            StringBuilder frame = new();
 
             for (int y = 0; y < _state.ExploredMap.Length; y++)
             {
                 for (int x = 0; x < _state.ExploredMap[y].Length; x++)
                 {
-                    Vector2 position = new Vector2(x, y);
-                    string ids = string.Concat(_state?.Players.Where(p => p.Position == position).Select(p => p.Id) ?? []);
-
-                    if (ids.Length == 1)
-                    {
-                        if (_state.ExploredMap[y][x] == '?')
-                        {
-                            ids += ' ';
-                        }
-                        else
-                        {
-                            ids += _state.ExploredMap[y][x];
-                        }
-                    }
-
-                    if (ids.Length > 0)
-                    {
-                        frame.Append(ids.PadRight(2));
-                    }
-                    else
-                    {
-                        if (_state.ExploredMap[y][x] == '?')
-                        {
-                            frame.Append(' ', 2);
-                        }
-                        else
-                        {
-                            frame.Append(_state.ExploredMap[y][x], 2);
-                        }
-                    }
+                    Vector2 position = new(x, y);
+                    frame.Append(GetTileAt(position, _state.ExploredMap[y][x]));
                 }
 
                 frame.AppendLine();
@@ -59,6 +33,40 @@ namespace Client
 
             Console.SetCursorPosition(0, 0);
             Console.Write(frame.ToString());
+        }
+
+        private string GetTileAt(Vector2 position, char tile)
+        {
+            var ids = _state.Players
+                .Where(p => p.Position == position)
+                .Select(p => p.Id)
+                .ToList();
+
+            if (ids.Count == 1)
+            {
+                if (ids[0] == 1)
+                    return "\x1b[34mP1\x1b[0m"; // Blue P1
+                if (ids[0] == 2)
+                    return "\x1b[31mP2\x1b[0m"; // Red P2
+            }
+            else if (ids.Count == 2)
+            {
+                return "\x1b[34m1\x1b[31m2\x1b[0m"; // Blue 1 Red 2
+            }
+
+            return tile switch
+            {
+                // "#" => "##",
+                // "#" => "\x1b[47m  \x1b[0m",
+                // ░▒▓: Block elements U+2591 - U+2593
+
+                '?' => "  ",                 // Undiscovered
+                '#' => "▓▓",                 // Wall
+                ' ' or '.' => "  ",          // Floor
+                'S' => "><",                 // Spawn
+                'E' => "\x1b[32m[]\x1b[0m",  // Exit
+                _ => ""                      // Shouldn't happen, but it's set here so LSP stops complaining
+            };
         }
     }
 }
