@@ -56,12 +56,16 @@ namespace Client
 
             return tile switch
             {
+                // "#" => "##",
+                // "#" => "\x1b[47m  \x1b[0m",
+                // ░▒▓: Block elements U+2591 - U+2593
+
                 '?' => "  ",                 // Undiscovered
                 '#' => "▓▓",                 // Wall
                 ' ' or '.' => "  ",          // Floor
                 'S' => "><",                 // Spawn
                 'E' => "\x1b[32m[]\x1b[0m",  // Exit
-                _ => new string(tile, 2)     // Default (show as sent)
+                _ => ""                      // Shouldn't happen, but it's set here so LSP stops complaining
             };
         }
     }
